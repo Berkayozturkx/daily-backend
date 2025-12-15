@@ -1,0 +1,6 @@
+@NoteApp.Api_HostAddress = https://192.168.10.207:5084
+
+GET {{NoteApp.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

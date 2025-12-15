@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  daily-backend:
+    image: git.amatis.work:5050/amatis-nl/dailypicks/daily-dev/daily-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    restart: always
+    networks:
+      - daily_network
+
+networks:
+  daily_network:
+    driver: bridge
+    external: true

@@ -1,0 +1,41 @@
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_DRIVER: overlay2
+  IMAGE_NAME: git.amatis.work:5050/amatis-nl/dailypicks/daily-dev/daily-backend
+
+stages:
+  - build
+  - deploy
+
+.docker_login: &docker_login
+  - echo "$REGISTRY_PASSWORD" | docker login "$REGISTRY_URL" --username "$REGISTRY_USER" --password-stdin
+  - echo "$(date +%D) - $(date +%T) ==> Successfully registered to registry."
+
+build:
+  stage: build
+  tags:
+    - daily-build
+  before_script:
+    - *docker_login
+  script:
+    - docker build -t $IMAGE_NAME:latest .
+    - docker push $IMAGE_NAME:latest
+  only:
+    - develop
+
+deploy:
+  stage: deploy
+  tags:
+    - daily-runner
+  before_script:
+    - *docker_login
+  script:
+    - docker pull $IMAGE_NAME:latest
+    - docker compose down
+    - docker compose up -d
+  only:
+    - develop
